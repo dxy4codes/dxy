@@ -176,7 +176,8 @@ export class ModerationService {
 
       await guild.members.ban(user.id, { reason });
 
-      const caseId = await logModerationAction({
+      // Fire logging in the background — don't await it
+      const caseId = logModerationAction({
         client: guild.client,
         guild,
         event: {
@@ -191,6 +192,8 @@ export class ModerationService {
             deleteDays
           }
         }
+      }).catch(err => {
+        logger.error('Background logging failed:', err);
       });
 
       logger.info(`User banned: ${user.tag} by ${moderator.user.tag} in ${guild.name}`);
@@ -236,7 +239,8 @@ export class ModerationService {
 
       await member.kick(reason);
 
-      const caseId = await logModerationAction({
+      // Fire logging in the background — don't await it
+      const caseId = logModerationAction({
         client: guild.client,
         guild,
         event: {
@@ -249,6 +253,8 @@ export class ModerationService {
             moderatorId: moderator.id
           }
         }
+      }).catch(err => {
+        logger.error('Background logging failed:', err);
       });
 
       logger.info(`User kicked: ${member.user.tag} by ${moderator.user.tag} in ${guild.name}`);
@@ -296,7 +302,8 @@ export class ModerationService {
       await member.timeout(durationMs, reason);
 
       const durationMinutes = Math.floor(durationMs / 60000);
-      const caseId = await logModerationAction({
+      // Fire logging in the background — don't await it
+      const caseId = logModerationAction({
         client: guild.client,
         guild,
         event: {
@@ -311,6 +318,8 @@ export class ModerationService {
             durationMs
           }
         }
+      }).catch(err => {
+        logger.error('Background logging failed:', err);
       });
 
       logger.info(`User timed out: ${member.user.tag} by ${moderator.user.tag} in ${guild.name}`);
@@ -365,7 +374,8 @@ export class ModerationService {
 
       await member.timeout(null, reason);
 
-      await logModerationAction({
+      // Fire logging in the background — don't await it
+      logModerationAction({
         client: guild.client,
         guild,
         event: {
@@ -378,6 +388,8 @@ export class ModerationService {
             moderatorId: moderator.id
           }
         }
+      }).catch(err => {
+        logger.error('Background logging failed:', err);
       });
 
       logger.info(`Timeout removed: ${member.user.tag} by ${moderator.user.tag} in ${guild.name}`);
@@ -420,7 +432,8 @@ export class ModerationService {
 
       await guild.members.unban(user.id, reason);
 
-      const caseId = await logModerationAction({
+      // Fire logging in the background — don't await it
+      const caseId = logModerationAction({
         client: guild.client,
         guild,
         event: {
@@ -433,6 +446,8 @@ export class ModerationService {
             moderatorId: moderator.id
           }
         }
+      }).catch(err => {
+        logger.error('Background logging failed:', err);
       });
 
       logger.info(`User unbanned: ${user.tag} by ${moderator.user.tag} in ${guild.name}`);
