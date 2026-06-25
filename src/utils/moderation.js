@@ -185,13 +185,16 @@ export async function logModerationAction({ client, guild, event }) {
     }
   });
   
-  await logEvent({
+  // Fire logging in the background — don't await it
+  logEvent({
     client,
     guild,
     event: {
       ...event,
       caseId
     }
+  }).catch(err => {
+    logger.error('Background logging failed:', err);
   });
   
   return caseId;
